@@ -21,7 +21,7 @@ select option{color:#000}
 main{max-width:980px;margin:auto;padding:16px}
 .hero{border-radius:22px;padding:30px 22px;background:radial-gradient(circle at 80% 20%,#22d3a655,transparent 50%),linear-gradient(135deg,#0b5ed7,#0a2a6b);color:#fff;position:relative;overflow:hidden}
 .hero h1{font-size:clamp(1.6rem,5vw,2.5rem)}
-.hero .globe{position:absolute;right:14px;top:6px;font-size:6rem;opacity:.25;animation:spin 25s linear infinite}
+.hero .globe{position:absolute;right:14px;top:6px;font-size:6rem;opacity:.25}
 .card{background:var(--card);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0002}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .tile{background:var(--card);border-radius:16px;padding:16px;cursor:pointer;border:2px solid transparent;transition:.2s}
@@ -65,23 +65,23 @@ h2{margin-bottom:8px}h3{margin:12px 0 6px;color:var(--a)}
 .sv{width:100%;height:auto;margin:12px 0;background:var(--c2);border-radius:14px}
 .sv text{font:700 13px system-ui;text-anchor:middle;fill:#fff}.sv .d{fill:var(--tx);font-weight:400;font-size:12px}
 .b1{fill:#0b5ed7}.b2{fill:#0ea5a0}.b3{fill:#c77d12}.b4{fill:#7c4dff}
-.fl{stroke-dasharray:7 6;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-13}}
+.fl{stroke-dasharray:7 6}@keyframes dash{to{stroke-dashoffset:-13}}
 .toc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.toc a{background:var(--c2);padding:6px 12px;border-radius:16px;cursor:pointer;font-size:.85rem}.toc a:hover{background:var(--b);color:#fff}
 .card{scroll-margin-top:90px}
-.ill{position:relative;height:190px;border-radius:16px;overflow:hidden;margin:8px 0 12px}
+.ill{position:relative;height:190px;border-radius:16px;overflow:hidden;margin:8px 0 12px;contain:paint;isolation:isolate}
 .g1{background:linear-gradient(135deg,#0b5ed7,#0ea5a0)}.g2{background:linear-gradient(135deg,#7c4dff,#0b5ed7)}.g3{background:linear-gradient(135deg,#0ea5a0,#2f9e44)}.g4{background:linear-gradient(135deg,#c77d12,#c2255c)}
-.ill span{position:absolute;line-height:1;filter:drop-shadow(0 4px 6px #0006)}
+.ill span{position:absolute;line-height:1;will-change:transform;backface-visibility:hidden}
 .ill b{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#fff;font-size:.85rem;padding:0 8px;text-shadow:0 1px 4px #0009;z-index:2}
-.orb{position:absolute;left:50%;top:48%;width:0;height:0}
-.gbar{position:absolute;left:8%;top:68%;height:8px;border-radius:6px;background:#fff;animation:grow 5s ease-in-out infinite}
+.orb{position:absolute;left:50%;top:48%;width:0;height:0;will-change:transform}
+.gbar{position:absolute;left:8%;top:68%;width:84%;height:8px;border-radius:6px;background:#fff;transform-origin:left;animation:grow 5s ease-in-out infinite}
 .bars{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:14px;align-items:flex-end;height:110px}
 .bars i{width:34px;height:100%;border-radius:8px 8px 0 0;transform-origin:bottom;animation:bars 2.4s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 @keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-35px);opacity:0}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-@keyframes grow{from{width:0}to{width:84%}}
-@keyframes drive{from{left:-12%}to{left:104%}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes drive{from{transform:translateX(-80px)}to{transform:translateX(1000px)}}
 @keyframes bars{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.ill *,.fl{animation:none!important}}
 </style>
@@ -100,6 +100,8 @@ h2{margin-bottom:8px}h3{margin:12px 0 6px;color:var(--a)}
 const $=s=>document.querySelector(s);
 let S={name:"",group:"",score:0,read:{},tasks:{},quiz:{best:0,runs:0},ach:{}};
 try{const x=JSON.parse(localStorage.getItem("geolab"));if(x)S=Object.assign(S,x)}catch(e){}
+const API="https://script.google.com/macros/s/AKfycbynZBhcmRqEfNbfgUOXj4h_DgmY2dsiDQ0wdh1UCPnIDF06LjUsmudx71XZZb3ZZ9yF/exec";/* Google Apps Script сілтемесі осында жазылады */
+function sendRes(){if(!API){alert("Мұғалімге жіберу әлі бапталмаған.");return}if(!S.name){alert("Алдымен жоғарыдағы 👤 батырмасы арқылы аты-жөніңізді жазыңыз.");return}const d={name:S.name,group:S.group,score:S.score};fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)}).then(()=>toast("📤 Нәтиже жіберілді")).catch(()=>toast("Интернет жоқ, кейін қайта жіберіңіз"))}
 function save(){try{localStorage.setItem("geolab",JSON.stringify(S))}catch(e){}}
 function toast(t){const e=$("#toast");e.textContent=t;e.className="s";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2600)}
 function add(n){S.score+=n;head();checkAch();save()}
@@ -236,9 +238,9 @@ $("#app").innerHTML=`<div class="card"><h2>📝 Викторина</h2><p>10 с�
 function qshow(){lock=false;const q=qs[qi];$("#app").innerHTML=`<div class="card"><small>Сұрақ ${qi+1}/${qs.length} • Дұрыс: ${qc}</small><div class="bar"><b data-w="${qi/qs.length*100}"></b></div><h2 style="margin-top:12px">${q.q}</h2>`+q.o.map((o,i)=>`<button class="opt" onclick="qans(${i})">${o[0]}</button>`).join("")+`<div class="fb" id="qf"></div><button class="btn" id="qn" style="display:none" onclick="qnext()">${qi==qs.length-1?"Нәтиже":"Келесі →"}</button></div>`;setTimeout(()=>document.querySelectorAll(".bar b[data-w]").forEach(b=>b.style.width=b.dataset.w+"%"),50)}
 function qans(i){if(lock)return;lock=true;const q=qs[qi],bs=document.querySelectorAll(".opt");bs.forEach((b,k)=>{b.disabled=true;if(q.o[k][1])b.classList.add("ok")});const r=q.o[i][1];if(r){qc++;add(10)}else bs[i].classList.add("no");$("#qf").innerHTML=(r?"✅ Дұрыс! +10 ұпай. ":"❌ Қате. ")+q.e;$("#qn").style.display="inline-block"}
 function qnext(){if(++qi<qs.length)qshow();else{const p=Math.round(qc/qs.length*100);S.quiz.runs++;if(p>S.quiz.best)S.quiz.best=p;add(0);save();
-$("#app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:4rem">${p>=80?"🏆":p>=50?"👍":"📚"}</div><h2>Нәтиже: ${qc}/${qs.length} (${p}%)</h2><p>${p>=80?"Керемет! Тақырыпты жақсы меңгердің.":p>=50?"Жаман емес, материалды қайталап көр.":"Материалды қайта оқып шық."}</p><button class="btn" onclick="quiz();qshow()">🔁 Қайта</button><button class="btn alt" onclick="go('learn')">📖 Қайталау</button><button class="btn alt" onclick="go('prof')">🏅 Жетістік</button></div>`}}
+$("#app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:4rem">${p>=80?"🏆":p>=50?"👍":"📚"}</div><h2>Нәтиже: ${qc}/${qs.length} (${p}%)</h2><p>${p>=80?"Керемет! Тақырыпты жақсы меңгердің.":p>=50?"Жаман емес, материалды қайталап көр.":"Материалды қайта оқып шық."}</p><button class="btn" onclick="quiz();qshow()">🔁 Қайта</button><button class="btn alt" onclick="go('learn')">📖 Қайталау</button><button class="btn alt" onclick="go('prof')">🏅 Жетістік</button><button class="btn" onclick="sendRes()">📤 Мұғалімге жіберу</button></div>`}}
 /* Профиль */
-function prof(){$("#app").innerHTML=`<h2>🏅 Менің нәтижелерім</h2><div class="card"><p>👤 <b>${S.name||"Қонақ"}</b> ${S.group?"• "+S.group:""}</p><p>⭐ Ұпай: <b>${S.score}</b></p><p>Прогресс: <b>${prog()}%</b></p><div class="bar"><b data-w="${prog()}"></b></div><p style="margin-top:8px">📝 Тесттің үздік нәтижесі: <b>${S.quiz.best}%</b></p></div><div class="card"><h3>Жетістіктер</h3>`+AC.map((a,i)=>`<div class="ach ${S.ach[i]?"on":""}"><div class="ic">${a[0]}</div><div><b>${a[1]}</b><br><small>${a[2]}</small></div></div>`).join("")+`</div><button class="btn" style="background:var(--r);color:#fff" onclick="if(confirm('Барлық нәтижені өшіру керек пе?')){localStorage.removeItem('geolab');location.reload()}">🗑 Нәтижені тазалау</button>`}
+function prof(){$("#app").innerHTML=`<h2>🏅 Менің нәтижелерім</h2><div class="card"><p>👤 <b>${S.name||"Қонақ"}</b> ${S.group?"• "+S.group:""}</p><p>⭐ Ұпай: <b>${S.score}</b></p><p>Прогресс: <b>${prog()}%</b></p><div class="bar"><b data-w="${prog()}"></b></div><p style="margin-top:8px">📝 Тесттің үздік нәтижесі: <b>${S.quiz.best}%</b></p></div><div class="card"><h3>Жетістіктер</h3>`+AC.map((a,i)=>`<div class="ach ${S.ach[i]?"on":""}"><div class="ic">${a[0]}</div><div><b>${a[1]}</b><br><small>${a[2]}</small></div></div>`).join("")+`</div><div class="card"><b>Жұмысты мұғалімге жіберу</b><p><small>Аты-жөніңіз, тобыңыз және жалпы ұпайыңыз мұғалімнің кестесіне жіберіледі. Интернет керек.</small></p><button class="btn" onclick="sendRes()">📤 Нәтижені жіберу</button></div><button class="btn" style="background:var(--r);color:#fff" onclick="if(confirm('Барлық нәтижені өшіру керек пе?')){localStorage.removeItem('geolab');location.reload()}">🗑 Нәтижені тазалау</button>`}
 head();checkAch();go("home");
 </script>
 </body>
