@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geo Lab — Дүниежүзілік шаруашылықтың құрылымы</title>
+<style>
+:root{--bg:#0f1b2d;--card:#18273f;--c2:#223555;--tx:#eaf2ff;--mut:#9fb3d1;--a:#22d3a6;--b:#4f9cff;--w:#ffb84d;--r:#ff6b6b;--g:#3ddc84}
+@media(prefers-color-scheme:light){:root{--bg:#eef4fb;--card:#fff;--c2:#e3edf9;--tx:#13233b;--mut:#51668a}}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+header{position:sticky;top:0;z-index:9;background:linear-gradient(90deg,#0b5ed7,#0ea5a0);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 2px 12px #0005}
+.logo{font-weight:800;font-size:1.35rem;margin-right:auto;display:flex;gap:6px;align-items:center}
+.logo i{display:inline-block;animation:spin 12s linear infinite;font-style:normal}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button,.chip,select{border:0;border-radius:20px;padding:7px 13px;font:inherit;font-size:.9rem;cursor:pointer;background:#ffffff26;color:#fff}
+nav button.on,nav button:hover{background:#fff;color:#0b5ed7}
+select option{color:#000}
+.chip{background:#0004;font-weight:700}
+main{max-width:980px;margin:auto;padding:16px}
+.hero{border-radius:22px;padding:30px 22px;background:radial-gradient(circle at 80% 20%,#22d3a655,transparent 50%),linear-gradient(135deg,#0b5ed7,#0a2a6b);color:#fff;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(1.6rem,5vw,2.5rem)}
+.hero .globe{position:absolute;right:14px;top:6px;font-size:6rem;opacity:.25;animation:spin 25s linear infinite}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0002}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.tile{background:var(--card);border-radius:16px;padding:16px;cursor:pointer;border:2px solid transparent;transition:.2s}
+.tile:hover{transform:translateY(-4px);border-color:var(--a)}
+.tile .ic{font-size:2rem}.tile small{color:var(--mut)}
+.btn{background:var(--a);color:#05241c;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+.btn.alt{background:var(--b);color:#fff}.btn:disabled{opacity:.5;cursor:default}
+.bar{height:14px;background:var(--c2);border-radius:9px;overflow:hidden}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));width:0;transition:width 1s}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+th,td{border:1px solid var(--c2);padding:8px;text-align:left}th{background:var(--c2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl{width:130px;font-size:.9rem}.cbar{flex:1;min-width:140px}
+.cbar div{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:.85rem}
+.cbar .bar{flex:1;height:20px}.cbar .bar b{height:100%}
+.tl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.tl div{background:var(--c2);padding:12px;border-radius:12px;animation:up .6s both}
+.tl div:nth-child(2){animation-delay:.2s}.tl div:nth-child(3){animation-delay:.4s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.flip{display:inline-block;width:150px;height:90px;perspective:600px;margin:5px;cursor:pointer;vertical-align:top}
+.flip>div{position:relative;width:100%;height:100%;transition:.6s;transform-style:preserve-3d}
+.flip.f>div{transform:rotateY(180deg)}
+.flip span{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;padding:6px;font-size:.85rem}
+.flip span:first-child{background:var(--b);color:#fff;font-weight:700}
+.flip span:last-child{background:var(--a);color:#05241c;transform:rotateY(180deg)}
+.opt{display:block;width:100%;text-align:left;background:var(--c2);color:var(--tx);border:2px solid transparent;border-radius:12px;padding:11px;margin:7px 0;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--b)}
+.ok{background:#1f8f5a!important;color:#fff!important}.no{background:#c0392b!important;color:#fff!important}
+.item{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--c2)}
+.item span{flex:1;min-width:150px}.item button{padding:5px 10px;border-radius:8px;border:1px solid var(--c2);background:var(--card);color:var(--tx);cursor:pointer}
+.item button.sel{background:var(--b);color:#fff}
+.item.ok2{background:#1f8f5a33}.item.no2{background:#c0392b33}
+.fb{margin-top:8px;font-weight:600}
+.ach{display:flex;gap:10px;align-items:center;opacity:.4;filter:grayscale(1)}.ach.on{opacity:1;filter:none}.ach .ic{font-size:2rem}
+#toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,100px);background:#111;color:#fff;padding:12px 20px;border-radius:30px;transition:.4s;z-index:20;max-width:92%;text-align:center}
+#toast.s{transform:translate(-50%,0)}
+.tab{display:inline-block;padding:6px 14px;border-radius:18px;background:var(--c2);cursor:pointer;margin:3px}.tab.on{background:var(--b);color:#fff}
+h2{margin-bottom:8px}h3{margin:12px 0 6px;color:var(--a)}
+.note{background:var(--c2);border-left:4px solid var(--w);padding:10px;border-radius:8px;margin:8px 0}
+@media(max-width:600px){nav button{padding:6px 9px;font-size:.8rem}.lbl{width:100%}}
+.sv{width:100%;height:auto;margin:12px 0;background:var(--c2);border-radius:14px}
+.sv text{font:700 13px system-ui;text-anchor:middle;fill:#fff}.sv .d{fill:var(--tx);font-weight:400;font-size:12px}
+.b1{fill:#0b5ed7}.b2{fill:#0ea5a0}.b3{fill:#c77d12}.b4{fill:#7c4dff}
+.fl{stroke-dasharray:7 6;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-13}}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.toc a{background:var(--c2);padding:6px 12px;border-radius:16px;cursor:pointer;font-size:.85rem}.toc a:hover{background:var(--b);color:#fff}
+.card{scroll-margin-top:90px}
+.ill{position:relative;height:190px;border-radius:16px;overflow:hidden;margin:8px 0 12px}
+.g1{background:linear-gradient(135deg,#0b5ed7,#0ea5a0)}.g2{background:linear-gradient(135deg,#7c4dff,#0b5ed7)}.g3{background:linear-gradient(135deg,#0ea5a0,#2f9e44)}.g4{background:linear-gradient(135deg,#c77d12,#c2255c)}
+.ill span{position:absolute;line-height:1;filter:drop-shadow(0 4px 6px #0006)}
+.ill b{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#fff;font-size:.85rem;padding:0 8px;text-shadow:0 1px 4px #0009;z-index:2}
+.orb{position:absolute;left:50%;top:48%;width:0;height:0}
+.gbar{position:absolute;left:8%;top:68%;height:8px;border-radius:6px;background:#fff;animation:grow 5s ease-in-out infinite}
+.bars{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:14px;align-items:flex-end;height:110px}
+.bars i{width:34px;height:100%;border-radius:8px 8px 0 0;transform-origin:bottom;animation:bars 2.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-35px);opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes grow{from{width:0}to{width:84%}}
+@keyframes drive{from{left:-12%}to{left:104%}}
+@keyframes bars{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.ill *,.fl{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><i>🌍</i> Geo Lab</div>
+ <nav id="nav"></nav>
+ <select id="grp" onchange="S.group=this.value;save()"><option value="">Топ таңда</option><option>1-топ</option><option>2-топ</option><option>3-топ</option><option>4-топ</option></select>
+ <button class="chip" id="usr" onclick="askName()">👤 Қонақ</button>
+ <span class="chip" id="sc">⭐ 0</span>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+let S={name:"",group:"",score:0,read:{},tasks:{},quiz:{best:0,runs:0},ach:{}};
+try{const x=JSON.parse(localStorage.getItem("geolab"));if(x)S=Object.assign(S,x)}catch(e){}
+function save(){try{localStorage.setItem("geolab",JSON.stringify(S))}catch(e){}}
+function toast(t){const e=$("#toast");e.textContent=t;e.className="s";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2600)}
+function add(n){S.score+=n;head();checkAch();save()}
+function head(){$("#sc").textContent="⭐ "+S.score;$("#usr").textContent="👤 "+(S.name||"Қонақ");$("#grp").value=S.group}
+function askName(){const n=prompt("Атыңызды енгізіңіз:",S.name);if(n!==null){S.name=n.trim().slice(0,24);head();save();if(cur=="home")go("home")}}
+const L=[
+{t:"Дүниежүзілік шаруашылық",i:"🌐",h:`<p><b>Дүниежүзілік шаруашылық</b> – халықаралық еңбек бөлінісі мен экономикалық байланыстар негізінде өзара байланысқан ұлттық шаруашылықтардың жиынтығы.</p>
+<div class="note">Қалыптасуына ықпал еткендер: географиялық ашылулар, өнеркәсіптік революция, көлік дамуы, халықаралық сауда, ғылыми-техникалық прогресс.</div>
+<p><b>Халықаралық географиялық еңбек бөлінісі</b> – елдердің белгілі өнім өндіруге немесе қызмет көрсетуге мамандануы және оларды айырбастауы. Карточканы бас:</p>
+<div><div class="flip" onclick="this.classList.toggle('f')"><div><span>Қазақстан</span><span>⛽ мұнай, уран</span></div></div>
+<div class="flip" onclick="this.classList.toggle('f')"><div><span>Жапония</span><span>🚗 автомобиль</span></div></div>
+<div class="flip" onclick="this.classList.toggle('f')"><div><span>Швейцария</span><span>⌚ сағат</span></div></div>
+<div class="flip" onclick="this.classList.toggle('f')"><div><span>Бразилия</span><span>☕ кофе</span></div></div></div>`},
+{t:"Салалық және аумақтық құрылым",i:"🏭",h:`<p><b>Салалық құрылым</b> – экономиканы құрайтын салалардың жиынтығы және олардың арақатынасы.</p>
+<table><tr><th>Материалдық өндіріс</th><th>Өндірістік емес сала</th></tr><tr><td>Өнеркәсіп, ауыл шаруашылығы</td><td>Білім беру, денсаулық сақтау</td></tr><tr><td>Құрылыс, орман шаруашылығы</td><td>Мәдениет, ғылым</td></tr><tr><td>Жүк тасымалы</td><td>Туризм және басқа қызметтер</td></tr></table>
+<p><b>Аумақтық құрылым</b> – өндіріс орындарының аумақта орналасуы және өзара байланысы. Әсер ететіндер: табиғи және еңбек ресурстары, көлік, географиялық орын, тұтынушы, ғылыми-техникалық даму.</p>
+<div class="note">🇰🇿 Қазақстан: батыста – мұнай-газ, солтүстікте – астық, орталықта – тау-кен және металлургия.</div>`},
+{t:"Секторлық құрылым",i:"📊",h:`<table><tr><th>Сектор</th><th>Мазмұны және мысалдар</th></tr>
+<tr><td>І – бастапқы</td><td>Ресурстарды өндіру: ауыл шаруашылығы, балық аулау, мұнай, газ, кен.</td></tr>
+<tr><td>ІІ – екінші</td><td>Шикізатты өңдеу: машина жасау, металлургия, тамақ және тоқыма өнеркәсібі, құрылыс.</td></tr>
+<tr><td>ІІІ – үшінші</td><td>Қызмет: сауда, көлік, банк, туризм, білім, медицина.</td></tr>
+<tr><td>IV – төртінші</td><td>Білім мен ақпарат: ғылым, IT, бағдарламалау, инновация, жасанды интеллект.</td></tr></table>
+<p>🛢️ → 🏭 → 🏦 → 🤖 <small>(шикізаттан инновацияға дейінгі жол)</small></p>`},
+{t:"Тарихи даму кезеңдері",i:"⏳",h:`<div class="tl"><div><h3>🌾 Аграрлық</h3>Басым сала: ауыл шаруашылығы.<br><b>Чад, Нигер</b></div><div><h3>🏭 Индустриялық</h3>Басым сала: өнеркәсіп.<br><b>Қытай, Вьетнам</b></div><div><h3>💻 Постиндустриялық</h3>Қызмет, ғылым, АТ.<br><b>АҚШ, Ұлыбритания, Швейцария</b></div></div>
+<p>Бұл жіктеу елдердің даму ерекшеліктерін жалпылама сипаттайды.</p>`},
+{t:"Құрылымдағы айырмашылықтар",i:"⚖️",h:`<p>Дамыған елдерде қызмет көрсету үлесі жоғары. Дамушы елдердің бірқатарында ауыл шаруашылығы мен шикізат маңызды. Индустриялық елдерде өңдеуші өнеркәсіптің маңызы жоғары.</p>
+<p><b>Секторлардың шартты үлесі (оқу мысалы):</b> ел түрін таңда:</p>
+<div id="tabs"></div><div class="cbar" id="chart"></div>
+<table><tr><th>Ел типі</th><th>І</th><th>ІІ</th><th>Қызмет</th></tr><tr><td>Аграрлық</td><td>55%</td><td>20%</td><td>25%</td></tr><tr><td>Индустриялық</td><td>10%</td><td>45%</td><td>45%</td></tr><tr><td>Постиндустриялық</td><td>3%</td><td>22%</td><td>75%</td></tr></table>`},
+{t:"Қазақстан және әлемдік шаруашылық",i:"🇰🇿",h:`<p>Қазақстан сауда, инвестиция, көлік және ынтымақтастық арқылы әлемдік шаруашылыққа қатысады.</p>
+<p><b>Мамандануы:</b> мұнай, газ, уран, қара және түсті металлургия, астық экспорты, көлік-логистика.</p>
+<div class="note">🌊 <b>Маңғыстау:</b> мұнай-газ өндіру (І сектор), Ақтау порты мен көлік-логистика (ІІІ сектор) маңызды.</div>
+<p>Мақсат – шикізатқа тәуелділікті азайту, өңдеуші өнеркәсіпті, цифрлық технологияларды және қызмет салаларын дамыту.</p>`},
+{t:"Қазіргі даму бағыттары",i:"🚀",h:`<p>Жаһандану • цифрландыру • экономикалық интеграция • қызмет саласының кеңеюі • жасыл экономика • автоматтандыру • роботтандыру • ғылымды қажет ететін өндіріс.</p>
+<div class="note"><b>Қорытынды:</b> дүниежүзілік шаруашылық – үнемі өзгеріп тұратын күрделі жүйе. Елдің орны ресурстарға, технологияға, даму деңгейіне және мамандануға байланысты.</div>`}];
+const SV={
+0:`<svg class="sv" viewBox="0 0 640 300" role="img" aria-label="Халықаралық еңбек бөлінісі"><g stroke="#4f9cff" stroke-width="3" class="fl"><line x1="165" y1="70" x2="270" y2="125"/><line x1="475" y1="70" x2="370" y2="125"/><line x1="165" y1="230" x2="270" y2="175"/><line x1="475" y1="230" x2="370" y2="175"/></g><circle cx="320" cy="150" r="58" class="b2"/><text x="320" y="146">Дүниежүзілік</text><text x="320" y="164">шаруашылық</text>
+<rect x="15" y="40" width="150" height="60" rx="12" class="b1"/><text x="90" y="64">⛽ Қазақстан</text><text x="90" y="84" style="font-size:11px">мұнай, уран</text>
+<rect x="475" y="40" width="150" height="60" rx="12" class="b3"/><text x="550" y="64">🚗 Жапония</text><text x="550" y="84" style="font-size:11px">автомобиль</text>
+<rect x="15" y="200" width="150" height="60" rx="12" class="b4"/><text x="90" y="224">⌚ Швейцария</text><text x="90" y="244" style="font-size:11px">сағат</text>
+<rect x="475" y="200" width="150" height="60" rx="12" class="b1"/><text x="550" y="224">☕ Бразилия</text><text x="550" y="244" style="font-size:11px">кофе</text>
+<text x="320" y="290" class="d">Әр ел өз мамандануын айырбастайды = еңбек бөлінісі</text></svg>`,
+1:`<svg class="sv" viewBox="0 0 640 270" role="img" aria-label="Құрылым түрлері"><g stroke="var(--mut)" stroke-width="2" fill="none"><path d="M320 56V80M110 80H530M110 80V100M320 80V100M530 80V100"/></g>
+<rect x="210" y="8" width="220" height="48" rx="12" class="b1"/><text x="320" y="38">Шаруашылық құрылымы</text>
+<rect x="15" y="100" width="190" height="140" rx="12" class="b2"/><text x="110" y="126">Салалық</text><text x="110" y="152" style="font-size:12px;font-weight:400">Материалдық өндіріс:</text><text x="110" y="170" style="font-size:12px;font-weight:400">өнеркәсіп, ауыл ш., құрылыс</text><text x="110" y="196" style="font-size:12px;font-weight:400">Өндірістік емес:</text><text x="110" y="214" style="font-size:12px;font-weight:400">білім, денсаулық, ғылым</text>
+<rect x="225" y="100" width="190" height="140" rx="12" class="b3"/><text x="320" y="126">Аумақтық</text><text x="320" y="152" style="font-size:12px;font-weight:400">Өндіріс орындарының</text><text x="320" y="170" style="font-size:12px;font-weight:400">орналасуы мен байланысы</text><text x="320" y="196" style="font-size:12px;font-weight:400">Ресурс, көлік, еңбек,</text><text x="320" y="214" style="font-size:12px;font-weight:400">тұтынушы, ғылым</text>
+<rect x="435" y="100" width="190" height="140" rx="12" class="b4"/><text x="530" y="126">Секторлық</text><text x="530" y="152" style="font-size:12px;font-weight:400">І – бастапқы</text><text x="530" y="170" style="font-size:12px;font-weight:400">ІІ – екінші</text><text x="530" y="188" style="font-size:12px;font-weight:400">ІІІ – үшінші</text><text x="530" y="206" style="font-size:12px;font-weight:400">IV – төртінші</text></svg>`,
+2:`<svg class="sv" viewBox="0 0 640 230" role="img" aria-label="Төрт сектор"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#9fb3d1"/></marker></defs><g stroke="#9fb3d1" stroke-width="3" marker-end="url(#ar)" class="fl"><line x1="150" y1="100" x2="170" y2="100"/><line x1="310" y1="100" x2="330" y2="100"/><line x1="470" y1="100" x2="490" y2="100"/></g>
+<rect x="10" y="30" width="140" height="140" rx="14" class="b2"/><text x="80" y="62" style="font-size:26px">🛢️</text><text x="80" y="95">І сектор</text><text x="80" y="118" style="font-size:12px">Өндіру</text><text x="80" y="138" style="font-size:11px;font-weight:400">мұнай, астық, кен</text>
+<rect x="170" y="30" width="140" height="140" rx="14" class="b1"/><text x="240" y="62" style="font-size:26px">🏭</text><text x="240" y="95">ІІ сектор</text><text x="240" y="118" style="font-size:12px">Өңдеу</text><text x="240" y="138" style="font-size:11px;font-weight:400">зауыт, құрылыс</text>
+<rect x="330" y="30" width="140" height="140" rx="14" class="b3"/><text x="400" y="62" style="font-size:26px">🏦</text><text x="400" y="95">ІІІ сектор</text><text x="400" y="118" style="font-size:12px">Қызмет</text><text x="400" y="138" style="font-size:11px;font-weight:400">банк, сауда, туризм</text>
+<rect x="490" y="30" width="140" height="140" rx="14" class="b4"/><text x="560" y="62" style="font-size:26px">🤖</text><text x="560" y="95">IV сектор</text><text x="560" y="118" style="font-size:12px">Білім, ақпарат</text><text x="560" y="138" style="font-size:11px;font-weight:400">IT, ғылым, ЖИ</text>
+<text x="320" y="205" class="d">Шикізаттан инновацияға дейінгі жол</text></svg>`,
+3:`<svg class="sv" viewBox="0 0 640 210" role="img" aria-label="Даму кезеңдері"><line x1="30" y1="70" x2="610" y2="70" stroke="#9fb3d1" stroke-width="5" stroke-linecap="round" class="fl"/>
+<circle cx="110" cy="70" r="26" class="b2"/><text x="110" y="78" style="font-size:22px">🌾</text><text x="110" y="120">Аграрлық</text><text x="110" y="140" class="d">Ауыл шаруашылығы</text><text x="110" y="160" class="d">Чад, Нигер</text>
+<circle cx="320" cy="70" r="26" class="b1"/><text x="320" y="78" style="font-size:22px">🏭</text><text x="320" y="120">Индустриялық</text><text x="320" y="140" class="d">Өнеркәсіп</text><text x="320" y="160" class="d">Қытай, Вьетнам</text>
+<circle cx="530" cy="70" r="26" class="b4"/><text x="530" y="78" style="font-size:22px">💻</text><text x="530" y="120">Постиндустриялық</text><text x="530" y="140" class="d">Қызмет, ғылым, IT</text><text x="530" y="160" class="d">АҚШ, Ұлыбритания, Швейцария</text>
+<text x="320" y="196" class="d">Уақыт өте келе басым сала ауыл шаруашылығынан қызметке ауысады →</text></svg>`,
+4:`<svg class="sv" viewBox="0 0 640 230" role="img" aria-label="Секторлардың үлесі"><g style="font-size:13px"><text x="120" y="48" style="text-anchor:end" class="d">Аграрлық</text><text x="120" y="108" style="text-anchor:end" class="d">Индустриялық</text><text x="120" y="168" style="text-anchor:end" class="d">Постиндустриялық</text></g>
+<g fill="#0ea5a0"><rect x="130" y="28" width="264" height="30"/><rect x="130" y="88" width="48" height="30"/><rect x="130" y="148" width="14" height="30"/></g>
+<g fill="#4f9cff"><rect x="394" y="28" width="96" height="30"/><rect x="178" y="88" width="216" height="30"/><rect x="144" y="148" width="106" height="30"/></g>
+<g fill="#c77d12"><rect x="490" y="28" width="120" height="30"/><rect x="394" y="88" width="216" height="30"/><rect x="250" y="148" width="360" height="30"/></g>
+<g style="font-size:12px"><text x="262" y="48">55%</text><text x="442" y="48">20%</text><text x="550" y="48">25%</text><text x="154" y="108">10%</text><text x="286" y="108">45%</text><text x="502" y="108">45%</text><text x="150" y="168" style="font-size:10px">3</text><text x="197" y="168">22%</text><text x="430" y="168">75%</text></g>
+<g style="font-size:12px"><rect x="150" y="205" width="14" height="14" fill="#0ea5a0"/><text x="215" y="217" class="d">І сектор</text><rect x="290" y="205" width="14" height="14" fill="#4f9cff"/><text x="350" y="217" class="d">ІІ сектор</text><rect x="430" y="205" width="14" height="14" fill="#c77d12"/><text x="510" y="217" class="d">Қызмет көрсету</text></g></svg>`,
+5:`<svg class="sv" viewBox="0 0 640 270" role="img" aria-label="Қазақстанның аумақтық мамандануы (сызба)"><polygon points="50,150 95,100 175,92 235,62 335,72 405,50 485,72 595,92 615,132 565,172 475,192 405,232 300,222 220,202 140,232 85,205" fill="#2f5d8f" stroke="#9fb3d1" stroke-width="2"/>
+<text x="150" y="130" style="font-size:20px">⛽</text><text x="150" y="152" style="font-size:12px">Батыс: мұнай-газ</text>
+<text x="335" y="112" style="font-size:20px">🌾</text><text x="335" y="134" style="font-size:12px">Солтүстік: астық</text>
+<text x="350" y="180" style="font-size:20px">⛏️</text><text x="350" y="202" style="font-size:12px">Орталық: тау-кен, металлургия</text>
+<text x="520" y="140" style="font-size:20px">🚆</text><text x="520" y="162" style="font-size:12px">Көлік-логистика</text>
+<circle cx="70" cy="190" r="7" fill="#ff6b6b"><animate attributeName="r" values="6;11;6" dur="1.5s" repeatCount="indefinite"/></circle><text x="100" y="258" class="d" style="text-anchor:start">● Маңғыстау: мұнай-газ + Ақтау порты</text><text x="320" y="22" class="d">Қазақстанның аумақтық құрылымы (схема, масштабсыз)</text></svg>`,
+6:`<svg class="sv" viewBox="0 0 640 300" role="img" aria-label="Қазіргі даму бағыттары"><g stroke="#4f9cff" stroke-width="2" class="fl"><line x1="320" y1="150" x2="320" y2="60"/><line x1="320" y1="150" x2="519" y2="97"/><line x1="320" y1="150" x2="519" y2="203"/><line x1="320" y1="150" x2="320" y2="240"/><line x1="320" y1="150" x2="121" y2="203"/><line x1="320" y1="150" x2="121" y2="97"/></g>
+<circle cx="320" cy="150" r="48" class="b2"/><text x="320" y="146">Даму</text><text x="320" y="164">бағыттары</text>
+<g class="b1"><rect x="255" y="25" width="130" height="38" rx="19"/><rect x="454" y="78" width="130" height="38" rx="19"/><rect x="454" y="184" width="130" height="38" rx="19"/><rect x="255" y="237" width="130" height="38" rx="19"/><rect x="56" y="184" width="130" height="38" rx="19"/><rect x="56" y="78" width="130" height="38" rx="19"/></g>
+<g style="font-size:12px"><text x="320" y="49">🌐 Жаһандану</text><text x="519" y="102">💻 Цифрландыру</text><text x="519" y="208">🤝 Интеграция</text><text x="320" y="261">🌱 Жасыл экономика</text><text x="121" y="208">🤖 Роботтандыру</text><text x="121" y="102">🔬 Ғылымды қажет ету</text></g></svg>`};
+const e=(c,x,y,a,d=0,s=2.4)=>`<span style="left:${x}%;top:${y}%;font-size:${s}rem;animation:${a};animation-delay:${d}s">${c}</span>`;
+const orb=(t,r,sp,rev,c,sz)=>`<div class="orb" style="animation:spin ${sp}s linear infinite${rev?" reverse":""}"><span style="left:${r}px;top:-14px;font-size:${sz}rem">${c}</span></div>`;
+const ill=(g,cap,...x)=>`<div class="ill g${g}">${x.join("")}<b>${cap}</b></div>`;
+const F="float 3s ease-in-out infinite",SW="sway 3s ease-in-out infinite",P="pulse 2s ease-in-out infinite";
+const ILL=[
+ill(1,"Елдер өнім алмасады – бір әлемдік шаруашылық",`<div class="orb" style="animation:spin 24s linear infinite"><span style="left:-32px;top:-32px;font-size:3.6rem">🌍</span></div>`,orb(0,82,9,0,"✈️",1.9),orb(0,62,13,1,"🚢",1.9),e("🛢️",6,22,F),e("⌚",84,18,F,.6),e("🚗",86,58,F,1.2),e("☕",8,58,F,1.8),e("📦",22,12,F,.9,1.6)),
+ill(2,"Өнеркәсіп, ауыл шаруашылығы, білім, денсаулық – салалық құрылым",e("💨",9,8,"rise 2.5s ease-out infinite",0,1.8),e("🏭",8,40,P,0,3),e("🏥",28,45,F),e("🎓",45,48,F,.5),e("🌾",61,48,SW),e("🛢️",75,45,F,1),e("🏗️",88,42,SW,.4)),
+ill(3,"Ресурс → өңдеу → қызмет → инновация",e("🛢️",8,28,P),e("🏭",30,28,P,.5),e("🏦",52,28,P,1),e("🤖",74,28,P,1.5),e("➜",21,32,F,0,1.6),e("➜",43,32,F,.3,1.6),e("➜",65,32,F,.6,1.6),e("📦",0,70,"drive 5s linear infinite",0,1.8)),
+ill(4,"Даму сатылары: аграрлық → индустриялық → постиндустриялық",e("🌾",10,20,P,0,3),e("🏭",40,20,P,.6,3),e("💻",70,20,P,1.2,3),`<i class="gbar"></i>`),
+ill(1,"Дамыған елдерде қызмет көрсету үлесі жоғары",`<div class="bars"><i style="background:#22d3a6"></i><i style="background:#4f9cff;animation-delay:.3s"></i><i style="background:#ffb84d;animation-delay:.6s"></i></div>`,e("📈",14,22,F),e("💰",78,22,F,.7)),
+ill(2,"Қазақстан: мұнай, астық, металл, көлік-логистика",e("☁️",0,6,"drive 14s linear infinite",0,2),e("⛽",10,40,F),e("🌊",5,72,F,.3),e("🚢",13,70,F,.8,2),e("⛏️",44,40,F,.5),e("🌾",68,42,SW),e("🚆",0,62,"drive 8s linear infinite",0,2.2)),
+ill(3,"Болашақ: цифрлық, жасыл, автоматтандырылған экономика",e("🤖",12,38,F),e("💻",32,20,F,.5),e("🌱",50,42,SW),e("⚙️",68,28,"spin 6s linear infinite",0,2.6),e("🛰️",84,16,F,.9),e("🌐",86,56,F,.3))];
+const CH={"Аграрлық":[55,20,25],"Индустриялық":[10,45,45],"Постиндустриялық":[3,22,75]};
+const SEC=["І сектор","ІІ сектор","Қызмет көрсету"];
+const AI=[["Мұнай өндіру",0],["Ауыл шаруашылығы",0],["Балық аулау",0],["Машина жасау",1],["Металлургия",1],["Құрылыс",1],["Банк қызметі",2],["Туризм",2],["Білім беру",2],["Бағдарламалау, ЖИ",3]];
+const SECN=["I","II","III","IV"];
+const BM=[["Қазақстан",0],["Жапония",1],["Швейцария",2],["Бразилия",3]],BO=["Мұнай мен уран","Автомобиль жасау","Сағат өндіру","Кофе өсіру"];
+const TF=[["Чад – аграрлық ел.",1],["Постиндустриялық елдерде І сектор үлесі ең жоғары.",0],["Туризм – үшінші сектор.",1],["Ғылым мен IT – екінші сектор.",0],["Қазақстанның солтүстігінде астық шаруашылығы дамыған.",1],["Білім беру – материалдық өндіріс саласы.",0]];
+const Q=[
+["Дүниежүзілік шаруашылық дегеніміз не?",["Бір елдің экономикасы","Өзара байланысқан ұлттық шаруашылықтар жиынтығы","Тек сауда желісі","Әлемдік банктер жүйесі"],1,"Ұлттық шаруашылықтар еңбек бөлінісі арқылы байланысады."],
+["Швейцария қандай өнімге маманданған?",["Кофе","Мұнай","Сағат","Автомобиль"],2,"Швейцария – сағат өндірісімен танымал."],
+["Қайсысы өндірістік емес салаға жатады?",["Құрылыс","Білім беру","Өнеркәсіп","Жүк тасымалы"],1,"Білім беру, денсаулық сақтау, мәдениет – өндірістік емес сала."],
+["Мұнай өндіру қай секторға жатады?",["І","ІІ","ІІІ","IV"],0,"Табиғи ресурстарды өндіру – бастапқы сектор."],
+["Машина жасау қай секторға жатады?",["І","ІІ","ІІІ","IV"],1,"Шикізатты өңдеу – екінші сектор."],
+["Жасанды интеллект қай секторға жатады?",["І","ІІ","ІІІ","IV"],3,"Білім мен ақпаратқа негізделген – төртінші сектор."],
+["Чад пен Нигер қандай ел типіне мысал?",["Индустриялық","Постиндустриялық","Аграрлық","Қызмет көрсету"],2,"Аграрлық елдерде ауыл шаруашылығы басым."],
+["Қызмет көрсету үлесі ең жоғары ел типі?",["Аграрлық","Индустриялық","Постиндустриялық","Барлығы бірдей"],2,"Постиндустриялық елдерде ол шамамен 75%."],
+["Қазақстанның батысында қандай сала дамыған?",["Астық шаруашылығы","Мұнай-газ өнеркәсібі","Тоқыма","Балық аулау"],1,"Батыс – мұнай-газ ауданы (Маңғыстау, Атырау)."],
+["Қазіргі даму бағыттарына не жатпайды?",["Цифрландыру","Жасыл экономика","Роботтандыру","Шикізатқа толық тәуелділік"],3,"Қазіргі бағыт – шикізатқа тәуелділікті азайту."]];
+const AC=[["🥇","Алғашқы қадам","Бір бөлімді оқы",()=>Object.keys(S.read).length>=1],["📚","Оқымысты","Барлық бөлімді оқы",()=>Object.keys(S.read).length>=L.length],["🧩","Тапсырмашы","3 тапсырманы орында",()=>Object.keys(S.tasks).length>=3],["🎯","Тест шебері","Тестте 80%+ ал",()=>S.quiz.best>=80],["🏆","Мінсіз","Тестте 100%",()=>S.quiz.best>=100],["🌍","Географ","200 ұпай жина",()=>S.score>=200]];
+function checkAch(){AC.forEach((a,i)=>{if(!S.ach[i]&&a[3]()){S.ach[i]=1;toast("🏅 Жетістік: "+a[1]);save()}})}
+function prog(){const u=Object.keys(S.read).length+Object.keys(S.tasks).length+(S.quiz.best>0?1:0);return Math.round(u/(L.length+4)*100)}
+let cur="home";
+const NAV=[["home","🏠 Басты"],["learn","📖 Оқу"],["tasks","🧩 Тапсырма"],["quiz","📝 Тест"],["prof","🏅 Жетістік"]];
+function go(v,a){cur=v;$("#nav").innerHTML=NAV.map(n=>`<button class="${n[0]==v?"on":""}" onclick="go('${n[0]}')">${n[1]}</button>`).join("");const f={home,learn,tasks,quiz,prof}[v];f(a);scrollTo(0,0);setTimeout(()=>document.querySelectorAll(".bar b[data-w]").forEach(b=>b.style.width=b.dataset.w+"%"),60)}
+function home(){const p=prog();$("#app").innerHTML=`<div class="hero"><div class="globe">🌍</div><h1>Дүниежүзілік шаруашылықтың құрылымы</h1><p>География • Колледж, 1 курс • Интерактивті оқу платформасы</p><p style="margin-top:10px">Сәлем, <b>${S.name||"студент"}</b>! ${S.group?"("+S.group+")":""}</p><button class="btn" onclick="go('learn')">▶ Оқуды бастау</button><button class="btn alt" onclick="go('quiz')">📝 Тест тапсыру</button></div>
+<div class="card"><b>Оқу прогресі: ${p}%</b><div class="bar" style="margin-top:8px"><b data-w="${p}"></b></div><small>Бөлім: ${Object.keys(S.read).length}/${L.length} • Тапсырма: ${Object.keys(S.tasks).length}/3 • Тест: ${S.quiz.best}% (үздік)</small></div>
+<div class="grid"><div class="tile" onclick="go('learn')"><div class="ic">📖</div><b>Материалдар</b><br><small>${L.length} бөлім</small></div><div class="tile" onclick="go('tasks')"><div class="ic">🧩</div><b>Тапсырмалар</b><br><small>3 интерактив</small></div><div class="tile" onclick="go('quiz')"><div class="ic">📝</div><b>Викторина</b><br><small>10 сұрақ</small></div><div class="tile" onclick="go('prof')"><div class="ic">🏅</div><b>Жетістіктер</b><br><small>${Object.keys(S.ach).length}/${AC.length}</small></div></div>`}
+function learn(i){$("#app").innerHTML=`<h2>📖 Оқу материалы</h2><div class="toc">`+L.map((l,k)=>`<a onclick="jump(${k})">${l.i} ${k+1}. ${l.t}</a>`).join("")+`</div>`+L.map((l,k)=>`<div class="card" id="s${k}"><h2>${l.i} ${k+1}. ${l.t}</h2>${ILL[k]}${l.h}${SV[k]||""}</div>`).join("")+`<div class="card" style="text-align:center"><p>Барлық тақырыпты оқып шықтың ба?</p><button class="btn" id="rdAll" onclick="markRead()" ${Object.keys(S.read).length>=L.length?"disabled":""}>${Object.keys(S.read).length>=L.length?"✅ Оқылды":"✔ Оқып болдым (+"+5*L.length+")"}</button><button class="btn alt" onclick="go('tasks')">🧩 Тапсырмаға өту →</button></div>`;tabs("Аграрлық");if(i!==undefined)setTimeout(()=>jump(i),120)}
+function jump(k){$("#s"+k).scrollIntoView({behavior:"smooth",block:"start"})}
+function markRead(){let n=0;L.forEach((l,k)=>{if(!S.read[k]){S.read[k]=1;n++}});if(!n)return;add(5*n);toast("+"+5*n+" ұпай");const b=$("#rdAll");b.disabled=true;b.textContent="✅ Оқылды"}
+function tabs(k){$("#tabs").innerHTML=Object.keys(CH).map(n=>`<span class="tab ${n==k?"on":""}" onclick="tabs('${n}')">${n}</span>`).join("");
+$("#chart").innerHTML=CH[k].map((v,j)=>`<div><span style="width:110px">${SEC[j]}</span><span class="bar"><b style="width:0" data-w="${v}"></b></span><b>${v}%</b></div>`).join("");setTimeout(()=>document.querySelectorAll("#chart b[data-w]").forEach(b=>b.style.width=b.dataset.w+"%"),40)}
+/* Тапсырмалар */
+let ans={};
+function tasks(){ans={};$("#app").innerHTML=`<h2>🧩 Интерактивті тапсырмалар</h2>
+<div class="card"><h3>1. Секторларға бөл</h3><small>Әр саланың секторын таңда (I–IV)</small><div id="t1">`+AI.map((a,i)=>`<div class="item" id="a${i}"><span>${a[0]}</span>${SECN.map((s,j)=>`<button onclick="pick(${i},${j})">${s}</button>`).join("")}</div>`).join("")+`</div><button class="btn" onclick="chk1()">Тексеру</button><div class="fb" id="f1"></div></div>
+<div class="card"><h3>2. Ел – мамандануы</h3><div id="t2">`+BM.map((b,i)=>`<div class="item"><span>${b[0]}</span><select id="m${i}" style="background:var(--c2);color:var(--tx);border:1px solid var(--b)"><option value="">— таңда —</option>${BO.map((o,j)=>`<option value="${j}">${o}</option>`).join("")}</select></div>`).join("")+`</div><button class="btn" onclick="chk2()">Тексеру</button><div class="fb" id="f2"></div></div>
+<div class="card"><h3>3. Дұрыс па, жоқ па?</h3>`+TF.map((t,i)=>`<div class="item" id="c${i}"><span>${t[0]}</span><button onclick="tf(${i},1)">Дұрыс</button><button onclick="tf(${i},0)">Қате</button></div>`).join("")+`<button class="btn" onclick="chk3()">Тексеру</button><div class="fb" id="f3"></div></div>`}
+function pick(i,j){ans["a"+i]=j;document.querySelectorAll("#a"+i+" button").forEach((b,k)=>b.className=k==j?"sel":"")}
+function tf(i,v){ans["c"+i]=v;document.querySelectorAll("#c"+i+" button").forEach((b,k)=>b.className=(k==0?1:0)==v?"sel":"")}
+function done(n,ok,tot,pts){const f=$("#f"+n);f.textContent=`Нәтиже: ${ok}/${tot}`+(ok==tot?" 🎉 Тамаша!":" — қателерді түзетіп, қайта тексер");if(ok==tot&&!S.tasks[n]){S.tasks[n]=1;add(pts);toast("+"+pts+" ұпай")}}
+function chk1(){let ok=0;AI.forEach((a,i)=>{const e=$("#a"+i),r=ans["a"+i]===a[1];if(r)ok++;e.className="item "+(r?"ok2":"no2")});done(1,ok,AI.length,20)}
+function chk2(){let ok=0;BM.forEach((b,i)=>{const e=$("#m"+i),r=e.value!==""&&+e.value==b[1];if(r)ok++;e.parentNode.className="item "+(r?"ok2":"no2")});done(2,ok,BM.length,15)}
+function chk3(){let ok=0;TF.forEach((t,i)=>{const e=$("#c"+i),r=ans["c"+i]===t[1];if(r)ok++;e.className="item "+(r?"ok2":"no2")});done(3,ok,TF.length,15)}
+/* Тест */
+let qs=[],qi=0,qc=0,lock=false;
+function quiz(){qs=Q.map(q=>{const o=q[1].map((t,i)=>[t,i==q[2]]).sort(()=>Math.random()-.5);return{q:q[0],o,e:q[3]}});qi=0;qc=0;lock=false;
+$("#app").innerHTML=`<div class="card"><h2>📝 Викторина</h2><p>10 сұрақ • әр дұрыс жауап +10 ұпай. Жауап бірден тексеріледі.</p><p>Үздік нәтиже: <b>${S.quiz.best}%</b> • Әрекет: ${S.quiz.runs}</p><button class="btn" onclick="qshow()">▶ Бастау</button></div>`}
+function qshow(){lock=false;const q=qs[qi];$("#app").innerHTML=`<div class="card"><small>Сұрақ ${qi+1}/${qs.length} • Дұрыс: ${qc}</small><div class="bar"><b data-w="${qi/qs.length*100}"></b></div><h2 style="margin-top:12px">${q.q}</h2>`+q.o.map((o,i)=>`<button class="opt" onclick="qans(${i})">${o[0]}</button>`).join("")+`<div class="fb" id="qf"></div><button class="btn" id="qn" style="display:none" onclick="qnext()">${qi==qs.length-1?"Нәтиже":"Келесі →"}</button></div>`;setTimeout(()=>document.querySelectorAll(".bar b[data-w]").forEach(b=>b.style.width=b.dataset.w+"%"),50)}
+function qans(i){if(lock)return;lock=true;const q=qs[qi],bs=document.querySelectorAll(".opt");bs.forEach((b,k)=>{b.disabled=true;if(q.o[k][1])b.classList.add("ok")});const r=q.o[i][1];if(r){qc++;add(10)}else bs[i].classList.add("no");$("#qf").innerHTML=(r?"✅ Дұрыс! +10 ұпай. ":"❌ Қате. ")+q.e;$("#qn").style.display="inline-block"}
+function qnext(){if(++qi<qs.length)qshow();else{const p=Math.round(qc/qs.length*100);S.quiz.runs++;if(p>S.quiz.best)S.quiz.best=p;add(0);save();
+$("#app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:4rem">${p>=80?"🏆":p>=50?"👍":"📚"}</div><h2>Нәтиже: ${qc}/${qs.length} (${p}%)</h2><p>${p>=80?"Керемет! Тақырыпты жақсы меңгердің.":p>=50?"Жаман емес, материалды қайталап көр.":"Материалды қайта оқып шық."}</p><button class="btn" onclick="quiz();qshow()">🔁 Қайта</button><button class="btn alt" onclick="go('learn')">📖 Қайталау</button><button class="btn alt" onclick="go('prof')">🏅 Жетістік</button></div>`}}
+/* Профиль */
+function prof(){$("#app").innerHTML=`<h2>🏅 Менің нәтижелерім</h2><div class="card"><p>👤 <b>${S.name||"Қонақ"}</b> ${S.group?"• "+S.group:""}</p><p>⭐ Ұпай: <b>${S.score}</b></p><p>Прогресс: <b>${prog()}%</b></p><div class="bar"><b data-w="${prog()}"></b></div><p style="margin-top:8px">📝 Тесттің үздік нәтижесі: <b>${S.quiz.best}%</b></p></div><div class="card"><h3>Жетістіктер</h3>`+AC.map((a,i)=>`<div class="ach ${S.ach[i]?"on":""}"><div class="ic">${a[0]}</div><div><b>${a[1]}</b><br><small>${a[2]}</small></div></div>`).join("")+`</div><button class="btn" style="background:var(--r);color:#fff" onclick="if(confirm('Барлық нәтижені өшіру керек пе?')){localStorage.removeItem('geolab');location.reload()}">🗑 Нәтижені тазалау</button>`}
+head();checkAch();go("home");
+</script>
+</body>
+</html>
